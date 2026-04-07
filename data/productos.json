@@ -1,0 +1,16 @@
+[
+  {
+    "id": 2,
+    "nombre": "Mouse Inalámbrico",
+    "descripcion": "Mouse ergonómico con 6 botones",
+    "precio": 45,
+    "categoria": "Periféricos"
+  },
+  {
+    "id": 3,
+    "nombre": "Teclado Mecánico RGB",
+    "descripcion": "Teclado con switches azules y retroiluminación",
+    "precio": 89.99,
+    "categoria": "Periféricos"
+  }
+]

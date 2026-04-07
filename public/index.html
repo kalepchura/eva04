@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProductOS — API REST Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background decorativo -->
+    <div class="bg-grid"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    </svg>
+                </div>
+                <span class="brand-name">ProductOS</span>
+            </div>
+
+            <nav class="nav-links">
+                <button class="nav-btn active" data-tab="productos" onclick="showTab('productos', this)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+                    </svg>
+                    <span>Productos</span>
+                    <span class="nav-badge" id="badge-count">0</span>
+                </button>
+                <button class="nav-btn" data-tab="usuarios" onclick="showTab('usuarios', this)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Usuarios</span>
+                    <span class="nav-tag">API</span>
+                </button>
+                <button class="nav-btn nav-btn--accent" data-tab="crear" onclick="showTab('crear', this)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>Nuevo Producto</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="api-status">
+                    <div class="status-dot" id="status-dot"></div>
+                    <span id="status-text">Conectando...</span>
+                </div>
+                <code class="api-url">localhost:3000</code>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- TAB: Productos -->
+            <section id="tab-productos" class="tab-pane active">
+                <header class="page-header">
+                    <div>
+                        <h1 class="page-title">Inventario</h1>
+                        <p class="page-subtitle">Gestión de productos via API REST</p>
+                    </div>
+                    <button class="btn btn--ghost" onclick="cargarProductos()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.65"/>
+                        </svg>
+                        Refrescar
+                    </button>
+                </header>
+
+                <!-- Stats bar -->
+                <div class="stats-row">
+                    <div class="stat-chip">
+                        <span class="stat-label">Total</span>
+                        <span class="stat-val" id="stat-total">—</span>
+                    </div>
+                    <div class="stat-chip">
+                        <span class="stat-label">Valor promedio</span>
+                        <span class="stat-val" id="stat-avg">—</span>
+                    </div>
+                    <div class="stat-chip">
+                        <span class="stat-label">Categorías</span>
+                        <span class="stat-val" id="stat-cats">—</span>
+                    </div>
+                </div>
+
+                <div id="productos-list" class="productos-grid">
+                    <div class="skeleton-grid">
+                        <div class="skeleton"></div>
+                        <div class="skeleton"></div>
+                        <div class="skeleton"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Usuarios -->
+            <section id="tab-usuarios" class="tab-pane">
+                <header class="page-header">
+                    <div>
+                        <h1 class="page-title">Usuarios Externos</h1>
+                        <p class="page-subtitle">Consumo de <code>jsonplaceholder.typicode.com</code></p>
+                    </div>
+                </header>
+
+                <!-- Filtros -->
+                <div class="filter-bar">
+                    <div class="search-wrap">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="text" id="filtroNombre" class="filter-input" placeholder="Buscar por nombre..." oninput="filtrarUsuarios()">
+                    </div>
+                    <select id="filtroCiudad" class="filter-select" onchange="filtrarUsuarios()">
+                        <option value="">Todas las ciudades</option>
+                    </select>
+                </div>
+
+                <div id="usuarios-list" class="usuarios-grid">
+                    <div class="skeleton-grid">
+                        <div class="skeleton"></div>
+                        <div class="skeleton"></div>
+                        <div class="skeleton"></div>
+                        <div class="skeleton"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Crear Producto -->
+            <section id="tab-crear" class="tab-pane">
+                <header class="page-header">
+                    <div>
+                        <h1 class="page-title">Nuevo Producto</h1>
+                        <p class="page-subtitle">POST /api/productos</p>
+                    </div>
+                </header>
+
+                <div class="form-layout">
+                    <div class="form-card">
+                        <div class="form-group">
+                            <label class="form-label">Nombre del producto <span class="required">*</span></label>
+                            <input type="text" id="nombre" class="form-input" placeholder="ej. Teclado Mecánico RGB" required>
+                            <span class="field-hint">Mínimo 3 caracteres</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Descripción <span class="required">*</span></label>
+                            <textarea id="descripcion" class="form-input form-textarea" placeholder="Describe el producto en detalle..." required></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Precio (USD)</label>
+                                <div class="input-with-prefix">
+                                    <span class="input-prefix">$</span>
+                                    <input type="number" id="precio" class="form-input" step="0.01" min="0" placeholder="0.00">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Categoría</label>
+                                <input type="text" id="categoria" class="form-input" placeholder="ej. Electrónica">
+                            </div>
+                        </div>
+                        <button class="btn btn--primary btn--full" onclick="crearProducto()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Crear Producto
+                        </button>
+                    </div>
+
+                    <!-- Preview panel -->
+                    <div class="preview-panel">
+                        <div class="preview-label">Vista previa del payload</div>
+                        <pre class="code-preview" id="json-preview">{
+  "nombre": "",
+  "descripcion": "",
+  "precio": 0,
+  "categoria": ""
+}</pre>
+                        <div class="endpoint-tag">
+                            <span class="method-badge">POST</span>
+                            <code>/api/productos</code>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Modal Editar -->
+    <div id="editModal" class="modal-overlay" onclick="cerrarModal(event)">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">Editar Producto</h3>
+                <button class="modal-close" onclick="cerrarModal()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" id="editNombre" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <textarea id="editDescripcion" class="form-input form-textarea" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Precio</label>
+                        <div class="input-with-prefix">
+                            <span class="input-prefix">$</span>
+                            <input type="number" id="editPrecio" class="form-input" step="0.01">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Categoría</label>
+                        <input type="text" id="editCategoria" class="form-input">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--ghost" onclick="cerrarModal()">Cancelar</button>
+                <button class="btn btn--primary" onclick="actualizarProducto()">Guardar cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
